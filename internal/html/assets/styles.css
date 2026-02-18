@@ -1099,6 +1099,16 @@ footer a:hover {
   line-height: 1.7;
   margin-bottom: 1rem;
 }
+.intro-personalized {
+  line-height: 1.7;
+}
+.intro-personalized p {
+  margin: 0.75rem 0;
+  color: var(--text-secondary);
+}
+.intro-personalized .intro-context {
+  color: var(--text);
+}
 .page-intro details {
   border-top: 1px solid var(--border-light);
   padding-top: 1rem;

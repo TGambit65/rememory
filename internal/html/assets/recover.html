@@ -46,7 +46,16 @@
     <div class="page-intro">
       <h1 data-i18n="title">Recover Files</h1>
       <p class="subtitle" data-i18n="subtitle">Bring together the pieces your friends kept safe.</p>
-      <p class="summary" data-i18n="page_description">Each friend received a bundle with one piece of the key. Gather enough pieces below, add the encrypted archive, and your files will be decrypted here in the browser. Nothing leaves your device.</p>
+
+      <!-- Generic intro (hidden when personalized) -->
+      <p class="summary" id="intro-generic" data-i18n="page_description">Each friend received a bundle with one piece of the key. Gather enough pieces below, add the encrypted archive, and your files will be decrypted here in the browser. Nothing leaves your device.</p>
+
+      <!-- Personalized intro (hidden by default, shown via JS) -->
+      <div id="intro-personalized" class="intro-personalized hidden">
+        <p class="intro-context" data-i18n="intro_context"></p>
+        <p class="intro-role" id="intro-role"></p>
+        <p class="intro-safekeeping" data-i18n="intro_safekeeping"></p>
+      </div>
     </div>
 
     <!-- Step 1: Collect Shares -->

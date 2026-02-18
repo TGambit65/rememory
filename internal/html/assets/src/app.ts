@@ -228,6 +228,11 @@ type UIShare = ParsedShare & { isHolder?: boolean };
     elements.step1Card = cards[0] as HTMLElement || null;
     elements.step2Card = cards[1] as HTMLElement || null;
 
+    // Render personalized intro if data exists
+    if (personalization) {
+      renderPersonalizedIntro();
+    }
+
     setupDropZones();
     setupGlobalDrop();
     setupButtons();
@@ -255,6 +260,19 @@ type UIShare = ParsedShare & { isHolder?: boolean };
   // ============================================
   // Personalization
   // ============================================
+
+  function renderPersonalizedIntro(): void {
+    // Hide generic intro, show personalized
+    document.getElementById('intro-generic')?.classList.add('hidden');
+    const personalizedEl = document.getElementById('intro-personalized');
+    personalizedEl?.classList.remove('hidden');
+
+    // Set the role text with total and threshold values
+    const roleEl = document.getElementById('intro-role');
+    if (roleEl && personalization) {
+      roleEl.textContent = t('intro_role', personalization.total, personalization.threshold);
+    }
+  }
 
   async function loadPersonalizationData(): Promise<void> {
     if (!personalization) return;
