@@ -3,6 +3,10 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
+	"time"
+
 	"syscall/js"
 )
 
@@ -129,6 +133,58 @@ func extractTarGzJS(this js.Value, args []js.Value) any {
 
 	return js.ValueOf(map[string]any{
 		"files": jsFiles,
+		"error": nil,
+	})
+}
+
+// createZipJS creates a ZIP archive from an array of files.
+// Args: files (Array<{name: string, data: Uint8Array}>)
+// Returns: { data: Uint8Array, error: string|null }
+func createZipJS(this js.Value, args []js.Value) any {
+	if len(args) < 1 {
+		return errorResult("missing files argument")
+	}
+
+	jsFiles := args[0]
+	length := jsFiles.Get("length").Int()
+
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	modTime := time.Now()
+
+	for i := 0; i < length; i++ {
+		jsFile := jsFiles.Index(i)
+		name := jsFile.Get("name").String()
+		jsData := jsFile.Get("data")
+		dataLen := jsData.Get("length").Int()
+		data := make([]byte, dataLen)
+		js.CopyBytesToGo(data, jsData)
+
+		header := &zip.FileHeader{
+			Name:               name,
+			Method:             zip.Deflate,
+			Modified:           modTime,
+			UncompressedSize64: uint64(len(data)),
+		}
+		w, err := zw.CreateHeader(header)
+		if err != nil {
+			return errorResult("creating zip entry: " + err.Error())
+		}
+		if _, err := w.Write(data); err != nil {
+			return errorResult("writing zip entry: " + err.Error())
+		}
+	}
+
+	if err := zw.Close(); err != nil {
+		return errorResult("closing zip: " + err.Error())
+	}
+
+	zipBytes := buf.Bytes()
+	jsResult := js.Global().Get("Uint8Array").New(len(zipBytes))
+	js.CopyBytesToJS(jsResult, zipBytes)
+
+	return js.ValueOf(map[string]any{
+		"data":  jsResult,
 		"error": nil,
 	})
 }

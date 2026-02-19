@@ -12,6 +12,7 @@ func main() {
 	js.Global().Set("rememoryCombineShares", js.FuncOf(combineSharesJS))
 	js.Global().Set("rememoryDecryptManifest", js.FuncOf(decryptManifestJS))
 	js.Global().Set("rememoryExtractTarGz", js.FuncOf(extractTarGzJS))
+	js.Global().Set("rememoryCreateZip", js.FuncOf(createZipJS))
 	js.Global().Set("rememoryExtractBundle", js.FuncOf(extractBundleJS))
 
 	// Signal that WASM is ready

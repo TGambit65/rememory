@@ -134,7 +134,7 @@ export interface RecoveryState {
   wasmReady: boolean;
   recovering: boolean;
   recoveryComplete: boolean;
-  decryptedArchive?: Uint8Array;
+  extractedFiles?: Array<{ name: string; data: Uint8Array }>;
 }
 
 export interface CreationState {
@@ -185,6 +185,7 @@ declare global {
     rememoryCombineShares(shares: ShareInput[]): CombineResult;
     rememoryDecryptManifest(manifest: Uint8Array, passphrase: string): DecryptResult;
     rememoryExtractTarGz(data: Uint8Array): ExtractResult;
+    rememoryCreateZip(files: Array<{ name: string; data: Uint8Array }>): { data?: Uint8Array; error?: string };
     rememoryExtractBundle(zipData: Uint8Array): BundleExtractResult;
 
     // Creation functions (create.wasm)

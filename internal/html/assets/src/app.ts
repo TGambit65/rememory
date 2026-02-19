@@ -817,8 +817,6 @@ declare const t: TranslationFunction;
 
       setProgress(60);
 
-      state.decryptedArchive = decryptResult.data;
-
       setStatus(t('reading'));
       const extractResult = window.rememoryExtractTarGz(decryptResult.data);
       if (extractResult.error || !extractResult.files) {
@@ -827,7 +825,8 @@ declare const t: TranslationFunction;
 
       setProgress(90);
 
-      const files = extractResult.files;
+      const files: Array<{ name: string; data: Uint8Array }> = extractResult.files;
+      state.extractedFiles = files;
 
       files.forEach(file => {
         const item = document.createElement('div');
@@ -894,13 +893,19 @@ declare const t: TranslationFunction;
   // ============================================
 
   function downloadAll(): void {
-    if (!state.decryptedArchive) return;
+    if (!state.extractedFiles || state.extractedFiles.length === 0) return;
 
-    const blob = new Blob([state.decryptedArchive as BlobPart], { type: 'application/gzip' });
+    const zipResult = window.rememoryCreateZip(state.extractedFiles);
+    if (zipResult.error || !zipResult.data) {
+      toast.error(t('error_recovery_title'), zipResult.error || 'Failed to create zip');
+      return;
+    }
+
+    const blob = new Blob([zipResult.data as BlobPart], { type: 'application/zip' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'manifest.tar.gz';
+    a.download = 'manifest.zip';
     a.click();
     URL.revokeObjectURL(url);
 
@@ -908,7 +913,7 @@ declare const t: TranslationFunction;
   }
 
   function clearSensitiveState(): void {
-    state.decryptedArchive = undefined;
+    state.extractedFiles = undefined;
     state.manifest = null;
   }
 
